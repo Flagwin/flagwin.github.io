@@ -28,7 +28,7 @@ body{
 .app{display:flex;flex-direction:column;height:var(--vh)}
 
 /* top bar */
-.topbar{flex:0 0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px 10px}
+.topbar{flex:0 0 auto;padding:calc(env(safe-area-inset-top) + var(--top-inset,0px) + 14px) 16px 10px}
 .ttl{display:flex;align-items:center;gap:10px}
 .logo{width:34px;height:34px;border-radius:10px;flex:0 0 auto;display:grid;place-items:center;
   background:linear-gradient(150deg,var(--accent2),var(--accent));color:var(--accent-ink);
@@ -288,6 +288,20 @@ function tgInit(){
   try{ tg.disableVerticalSwipes && tg.disableVerticalSwipes(); }catch(e){}
   const setH=()=>{ const h=tg.viewportStableHeight||tg.viewportHeight; if(h) document.documentElement.style.setProperty('--vh',h+'px'); };
   setH(); try{ tg.onEvent('viewportChanged', setH); }catch(e){}
+  // Telegram reserves space at the top for its controls in fullscreen — reflect it in the header padding
+  const setInsets=()=>{ try{ const c=tg.contentSafeAreaInset||{};
+    document.documentElement.style.setProperty('--top-inset',((c.top||0))+'px'); }catch(e){} };
+  setInsets();
+  try{ tg.onEvent('contentSafeAreaChanged',setInsets); tg.onEvent('safeAreaChanged',setInsets);
+       tg.onEvent('fullscreenChanged',()=>{setInsets();setH();}); }catch(e){}
+  // On desktop the mini app opens in a fixed medium window and expand() has no effect there,
+  // so request fullscreen to use the whole Telegram window.
+  try{
+    const desktop=/tdesktop|macos|web/i.test(tg.platform||'');
+    if(desktop && tg.isVersionAtLeast && tg.isVersionAtLeast('8.0') && tg.requestFullscreen && !tg.isFullscreen){
+      tg.requestFullscreen();
+    }
+  }catch(e){}
 }
 function haptic(kind){ try{ tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred(kind); }catch(e){} }
 function tap(){ try{ tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred('light'); }catch(e){} }
@@ -424,6 +438,9 @@ function render(){
 }
 function updateHud(){$('#scoreVal').textContent=score;$('#streakVal').textContent=streak;$('#streakPill').classList.toggle('hot',streak>=3);}
 const ansTxt=w=>w.a.map(x=>'<b>'+esc(x)+'</b>').join(' / ');
+const PRAISE=['Верно!','Правильно!','Отлично!','Молодец!','Супер!','Так держать!','Здорово!','Точно!','Именно!','Класс!','В точку!','Великолепно!','Замечательно!','Идеально!','Умница!','Прекрасно!','Есть!','Блестяще!'];
+let lastPraise=-1;
+function praise(){let i;do{i=Math.random()*PRAISE.length|0;}while(i===lastPraise&&PRAISE.length>1);lastPraise=i;return PRAISE[i];}
 function grade(){
   const a=$('#ans');if(answered){next();return;}
   const w=pool[idx],ue=normE(a.value),ul=normL(a.value);
@@ -435,7 +452,7 @@ function grade(){
   if(ok||near){
     score++;streak++;c.classList.add('ok');results.push({r:w.r,a:w.a,c:w.c,ok:1});haptic('success');
     if(near){fb.innerHTML='<span class="m">Почти! Правильно так:</span> '+ansTxt(w);$('#checkBtn').textContent='Дальше →';$('#skipBtn').hidden=true;}
-    else{fb.innerHTML='<span class="g">Верно!</span> '+ansTxt(w);$('#skipBtn').hidden=true;$('#checkBtn').textContent='Дальше →';advTimer=setTimeout(()=>{if(answered)next();},820);}
+    else{fb.innerHTML='<span class="g">'+praise()+'</span> '+ansTxt(w);$('#skipBtn').hidden=true;$('#checkBtn').textContent='Дальше →';advTimer=setTimeout(()=>{if(answered)next();},820);}
   }else{
     streak=0;c.classList.add('no');results.push({r:w.r,a:w.a,c:w.c,ok:0});missed.push(w);haptic('error');
     fb.innerHTML='<span class="b">Не совсем.</span> Ответ: '+ansTxt(w);$('#checkBtn').textContent='Дальше →';$('#skipBtn').hidden=true;
