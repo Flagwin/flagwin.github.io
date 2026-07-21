@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Английские слова</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0F1115; --el:#171A22; --el2:#1F2330; --line:rgba(255,255,255,.075);
+  --text:#EDEFF5; --hint:#8A92A6; --hint2:#636B7E;
+  --accent:#7E8CFF; --accent2:#9AA5FF; --accent-ink:#0c0e1a; --accent-soft:rgba(126,140,255,.16);
+  --green:#35D6A0; --red:#FB7185; --gold:#F7C24B;
+  --r:16px; --r-sm:12px;
+  --vh:100dvh;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg); color:var(--text);
+  height:var(--vh); overflow:hidden;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+.app{display:flex;flex-direction:column;height:var(--vh)}
+
+/* top bar */
+.topbar{flex:0 0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px 10px}
+.ttl{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:10px;flex:0 0 auto;display:grid;place-items:center;
+  background:linear-gradient(150deg,var(--accent2),var(--accent));color:var(--accent-ink);
+  font-weight:800;font-size:15px;box-shadow:0 6px 16px -6px var(--accent)}
+.ttl h1{margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em}
+.ttl p{margin:1px 0 0;font-size:12px;color:var(--hint)}
+.seg{display:flex;gap:4px;margin-top:13px;background:var(--el);border:1px solid var(--line);
+  border-radius:13px;padding:4px}
+.seg button{flex:1;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;
+  color:var(--hint);background:none;border:none;border-radius:9px;padding:9px 6px;transition:.16s}
+.seg button.on{color:var(--accent-ink);background:linear-gradient(150deg,var(--accent2),var(--accent))}
+
+/* views */
+.views{flex:1 1 auto;position:relative;overflow:hidden}
+.view{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none}
+.view.on{display:block}
+.view::-webkit-scrollbar{width:0}
+
+/* browse sticky sub-header */
+.stick{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 78%,transparent);
+  padding:6px 16px 10px}
+.searchWrap{position:relative}
+.searchWrap svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.5}
+#q{width:100%;font-family:inherit;font-size:15px;color:var(--text);background:var(--el);
+  border:1px solid var(--line);border-radius:12px;padding:12px 40px 12px 38px}
+#q::placeholder{color:var(--hint2)}
+#q:focus{outline:none;border-color:var(--accent)}
+.clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:none;
+  color:var(--hint);font-size:20px;cursor:pointer;padding:4px 8px;display:none}
+.clear.on{display:block}
+.toolRow{display:flex;gap:8px;align-items:center;margin-top:9px}
+.chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;flex:1;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;
+  color:var(--hint);background:var(--el);border:1px solid var(--line);border-radius:999px;padding:7px 13px}
+.chip.on{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+.eye{flex:0 0 auto;display:grid;place-items:center;width:38px;height:36px;border-radius:11px;
+  background:var(--el);border:1px solid var(--line);color:var(--hint);cursor:pointer}
+.eye.on{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+
+/* list */
+.list{padding:2px 16px calc(env(safe-area-inset-bottom) + 28px)}
+.gh{display:flex;align-items:baseline;gap:8px;margin:20px 2px 6px}
+.gh .rn{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.gh .en{font-size:11.5px;color:var(--hint2)}
+.gh .ln{flex:1;height:1px;background:var(--line)}
+.row{display:flex;align-items:baseline;justify-content:space-between;gap:14px;
+  padding:11px 2px;border-bottom:1px solid var(--line)}
+.row .en{font-size:16.5px;font-weight:600;letter-spacing:-.005em}
+.row .ru{font-size:15px;color:var(--hint);text-align:right;transition:filter .12s}
+.list.hide .row{cursor:pointer}
+.list.hide .row .ru{filter:blur(6px)}
+.list.hide .row.rev .ru{filter:none}
+.empty{text-align:center;color:var(--hint2);font-size:14px;padding:50px 20px}
+
+/* ===== TRAINER ===== */
+.pad{padding:16px 16px calc(env(safe-area-inset-bottom) + 24px)}
+.sub{display:none}.sub.on{display:block;animation:fade .25s both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card2{background:var(--el);border:1px solid var(--line);border-radius:var(--r);padding:18px 16px}
+.card2 .lead{font-size:14px;color:var(--hint);line-height:1.5;margin:0 0 16px}
+.lbl{display:block;font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--hint);margin:14px 2px 8px}
+.lbl:first-child{margin-top:0}
+select{width:100%;appearance:none;font-family:inherit;font-size:15px;font-weight:500;color:var(--text);
+  background:var(--el2);border:1px solid var(--line);border-radius:var(--r-sm);padding:13px 40px 13px 13px;cursor:pointer;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238A92A6' stroke-width='2.5' stroke-linecap='round'><path d='M6 9l6 6 6-6'/></svg>");
+  background-repeat:no-repeat;background-position:right 13px center}
+select:focus{outline:none;border-color:var(--accent)}
+.lenSeg{display:flex;gap:7px}
+.lenSeg button{flex:1;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;color:var(--hint);
+  background:var(--el2);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px 4px}
+.lenSeg button.on{color:var(--accent-ink);background:linear-gradient(150deg,var(--accent2),var(--accent));border-color:transparent}
+.big{width:100%;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;color:var(--accent-ink);
+  border:none;border-radius:var(--r-sm);padding:16px;margin-top:20px;
+  background:linear-gradient(150deg,var(--accent2),var(--accent));box-shadow:0 12px 26px -12px var(--accent)}
+.big:active{transform:translateY(1px)}
+
+.qhud{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.qhud .x{font-size:13px;font-weight:600;color:var(--hint);background:none;border:none;cursor:pointer;padding:6px 2px}
+.qhud .sp{flex:1}
+.pill{font-size:13px;font-weight:700;background:var(--el);border:1px solid var(--line);border-radius:999px;padding:6px 11px}
+.pill .k{color:var(--hint);font-weight:600}
+.pill.hot{color:var(--gold);border-color:#5b4a1e;background:#2a2410}
+.bar{height:6px;border-radius:99px;background:var(--el2);overflow:hidden;margin-bottom:18px}
+.bar>i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
+.qcard{background:var(--el);border:1px solid var(--line);border-radius:var(--r);padding:24px 18px 20px}
+.qeye{font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.qword{font-size:clamp(28px,7.6vw,38px);font-weight:800;letter-spacing:-.02em;line-height:1.12;margin:0 0 4px;word-break:break-word}
+.qword small{display:block;font-size:14px;font-weight:500;color:var(--hint);margin-top:7px}
+#ans{width:100%;font-family:inherit;font-size:19px;font-weight:600;color:var(--text);text-align:center;
+  background:var(--el2);border:2px solid var(--line);border-radius:13px;padding:14px;margin-top:20px}
+#ans::placeholder{color:var(--hint2);font-weight:500}
+#ans:focus{outline:none;border-color:var(--accent)}
+.qcard.ok #ans{border-color:var(--green)}
+.qcard.no #ans{border-color:var(--red)}
+.fb{min-height:20px;margin-top:14px;font-size:14.5px;font-weight:600;color:var(--hint)}
+.fb b{color:var(--text)} .fb .g{color:var(--green)} .fb .m{color:var(--gold)} .fb .b{color:var(--red)}
+.qact{display:flex;gap:9px;margin-top:18px}
+.qact .big{flex:1;margin-top:0}
+.gbtn{font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;color:var(--hint);background:var(--el2);
+  border:1px solid var(--line);border-radius:var(--r-sm);padding:16px 18px;white-space:nowrap}
+.gbtn[hidden]{display:none}
+.qcard.shake{animation:shk .3s}
+@keyframes shk{20%,80%{transform:translateX(3px)}30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
+
+.scoreBig{font-size:38px;font-weight:800;letter-spacing:-.02em;margin:2px 0 4px}
+.scoreBig span{color:var(--hint)}
+.verdict{font-size:15px;color:var(--hint);margin:0 0 16px}
+.rev h3{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--hint);margin:2px 0 9px}
+.revList{max-height:44vh;overflow-y:auto;border:1px solid var(--line);border-radius:13px;background:var(--el2)}
+.rr{display:flex;justify-content:space-between;gap:12px;padding:11px 13px;border-bottom:1px solid var(--line);font-size:14px}
+.rr:last-child{border:none}.rr .ru{color:var(--hint)}.rr .en{font-weight:600;text-align:right}
+.endBtns{display:flex;gap:9px;margin-top:18px}
+.endBtns .big,.endBtns .gbtn{flex:1;margin-top:0}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="ttl">
+      <div class="logo">Aa</div>
+      <div><h1>Английские слова</h1><p id="sub">1000 слов для начинающих</p></div>
+    </div>
+    <div class="seg" id="tabs">
+      <button data-tab="browse" class="on">📖 Слова</button>
+      <button data-tab="train">🎯 Тренажёр</button>
+    </div>
+  </div>
+
+  <div class="views">
+    <!-- BROWSE -->
+    <div class="view on" id="browse">
+      <div class="stick">
+        <div class="searchWrap">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+          <input id="q" type="text" placeholder="Поиск по слову или переводу"
+                 autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false">
+          <button class="clear" id="clear">×</button>
+        </div>
+        <div class="toolRow">
+          <div class="chips" id="chips"></div>
+          <div class="eye" id="eye" title="Скрыть перевод">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="list" id="list"></div>
+    </div>
+
+    <!-- TRAINER -->
+    <div class="view" id="train">
+      <div class="pad">
+        <!-- start -->
+        <div class="sub on" id="tStart">
+          <div class="card2">
+            <p class="lead">Слово показывается по-русски — введи перевод по-английски. Правильные варианты засчитываются, ошибки собираются для повторения.</p>
+            <label class="lbl">Тема</label>
+            <select id="catSel"></select>
+            <label class="lbl">Сколько слов за раунд</label>
+            <div class="lenSeg" id="lenSeg">
+              <button data-len="10">10</button>
+              <button data-len="20" class="on">20</button>
+              <button data-len="50">50</button>
+              <button data-len="0">Все</button>
+            </div>
+            <button class="big" id="startBtn">Начать раунд</button>
+          </div>
+        </div>
+        <!-- quiz -->
+        <div class="sub" id="tQuiz">
+          <div class="qhud">
+            <button class="x" id="quitBtn">← Выйти</button><div class="sp"></div>
+            <span class="pill"><span class="k">Счёт</span> <b id="scoreVal">0</b></span>
+            <span class="pill" id="streakPill"><span class="k">Серия</span> <b id="streakVal">0</b></span>
+          </div>
+          <div class="bar"><i id="bar"></i></div>
+          <div class="qcard" id="qcard">
+            <div class="qeye" id="qeye"></div>
+            <div class="qword" id="qword"></div>
+            <input id="ans" type="text" placeholder="по-английски…"
+                   autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go">
+            <div class="fb" id="fb"></div>
+            <div class="qact">
+              <button class="gbtn" id="skipBtn">Не знаю</button>
+              <button class="big" id="checkBtn">Проверить</button>
+            </div>
+          </div>
+        </div>
+        <!-- end -->
+        <div class="sub" id="tEnd">
+          <div class="card2">
+            <div class="scoreBig" id="endScore"></div>
+            <p class="verdict" id="verdict"></p>
+            <div class="rev" id="revWrap">
+              <h3>Повторить эти слова</h3>
+              <div class="revList" id="revList"></div>
+            </div>
+            <div class="endBtns">
+              <button class="gbtn" id="repeatBtn">Повторить ошибки</button>
+              <button class="big" id="againBtn">Новая игра</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = {"cats":[{"ru":"Местоимения и базовые слова","en":"Pronouns & basics","n":29},{"ru":"Вопросительные слова","en":"Question words","n":10},{"ru":"Числа","en":"Numbers","n":42},{"ru":"Время, дни, месяцы","en":"Time, days, months","n":45},{"ru":"Цвета","en":"Colors","n":15},{"ru":"Семья и люди","en":"Family & people","n":30},{"ru":"Самые важные глаголы","en":"Essential verbs","n":132},{"ru":"Прилагательные","en":"Adjectives","n":111},{"ru":"Наречия и слова-связки","en":"Adverbs & linking words","n":44},{"ru":"Предлоги и союзы","en":"Prepositions & conjunctions","n":43},{"ru":"Еда и напитки","en":"Food & drink","n":58},{"ru":"Тело и здоровье","en":"Body & health","n":33},{"ru":"Одежда","en":"Clothing","n":29},{"ru":"Дом и мебель","en":"House & furniture","n":44},{"ru":"Животные","en":"Animals","n":39},{"ru":"Природа и погода","en":"Nature & weather","n":43},{"ru":"Город и места","en":"City & places","n":37},{"ru":"Транспорт","en":"Transport","n":26},{"ru":"Профессии и работа","en":"Jobs & work","n":27},{"ru":"Школа и учёба","en":"School & study","n":27},{"ru":"Техника и офис","en":"Technology & office","n":29},{"ru":"Чувства и эмоции","en":"Feelings & emotions","n":16},{"ru":"Деньги и покупки","en":"Money & shopping","n":15},{"ru":"Спорт и досуг","en":"Sports & free time","n":22},{"ru":"Повседневные существительные","en":"Everyday nouns","n":48},{"ru":"Приветствия и полезные фразы","en":"Greetings & useful phrases","n":26}],"words":[{"e":"I","r":"я","c":0},{"e":"you","r":"ты, вы","c":0},{"e":"he","r":"он","c":0},{"e":"she","r":"она","c":0},{"e":"it","r":"оно, это","c":0},{"e":"we","r":"мы","c":0},{"e":"they","r":"они","c":0},{"e":"me","r":"меня, мне","c":0},{"e":"him","r":"его, ему","c":0},{"e":"her","r":"её, ей","c":0},{"e":"us","r":"нас, нам","c":0},{"e":"them","r":"их, им","c":0},{"e":"my","r":"мой","c":0},{"e":"your","r":"твой, ваш","c":0},{"e":"his","r":"его","c":0},{"e":"its","r":"его (о предмете)","c":0},{"e":"our","r":"наш","c":0},{"e":"their","r":"их","c":0},{"e":"this","r":"этот","c":0},{"e":"that","r":"тот","c":0},{"e":"these","r":"эти","c":0},{"e":"those","r":"те","c":0},{"e":"mine","r":"мой (без сущ.)","c":0},{"e":"someone","r":"кто-то","c":0},{"e":"something","r":"что-то","c":0},{"e":"everyone","r":"все, каждый","c":0},{"e":"everything","r":"всё","c":0},{"e":"nothing","r":"ничего","c":0},{"e":"nobody","r":"никто","c":0},{"e":"what","r":"что","c":1},{"e":"who","r":"кто","c":1},{"e":"where","r":"где, куда","c":1},{"e":"when","r":"когда","c":1},{"e":"why","r":"почему","c":1},{"e":"how","r":"как","c":1},{"e":"which","r":"который","c":1},{"e":"whose","r":"чей","c":1},{"e":"how much","r":"сколько (неисч.)","c":1},{"e":"how many","r":"сколько (исч.)","c":1},{"e":"zero","r":"ноль","c":2},{"e":"one","r":"один","c":2},{"e":"two","r":"два","c":2},{"e":"three","r":"три","c":2},{"e":"four","r":"четыре","c":2},{"e":"five","r":"пять","c":2},{"e":"six","r":"шесть","c":2},{"e":"seven","r":"семь","c":2},{"e":"eight","r":"восемь","c":2},{"e":"nine","r":"девять","c":2},{"e":"ten","r":"десять","c":2},{"e":"eleven","r":"одиннадцать","c":2},{"e":"twelve","r":"двенадцать","c":2},{"e":"thirteen","r":"тринадцать","c":2},{"e":"fourteen","r":"четырнадцать","c":2},{"e":"fifteen","r":"пятнадцать","c":2},{"e":"sixteen","r":"шестнадцать","c":2},{"e":"seventeen","r":"семнадцать","c":2},{"e":"eighteen","r":"восемнадцать","c":2},{"e":"nineteen","r":"девятнадцать","c":2},{"e":"twenty","r":"двадцать","c":2},{"e":"thirty","r":"тридцать","c":2},{"e":"forty","r":"сорок","c":2},{"e":"fifty","r":"пятьдесят","c":2},{"e":"sixty","r":"шестьдесят","c":2},{"e":"seventy","r":"семьдесят","c":2},{"e":"eighty","r":"восемьдесят","c":2},{"e":"ninety","r":"девяносто","c":2},{"e":"hundred","r":"сто","c":2},{"e":"thousand","r":"тысяча","c":2},{"e":"million","r":"миллион","c":2},{"e":"first","r":"первый","c":2},{"e":"second","r":"второй","c":2},{"e":"third","r":"третий","c":2},{"e":"fourth","r":"четвёртый","c":2},{"e":"fifth","r":"пятый","c":2},{"e":"last","r":"последний","c":2},{"e":"number","r":"число, номер","c":2},{"e":"half","r":"половина","c":2},{"e":"quarter","r":"четверть","c":2},{"e":"double","r":"двойной","c":2},{"e":"pair","r":"пара","c":2},{"e":"Monday","r":"понедельник","c":3},{"e":"Tuesday","r":"вторник","c":3},{"e":"Wednesday","r":"среда","c":3},{"e":"Thursday","r":"четверг","c":3},{"e":"Friday","r":"пятница","c":3},{"e":"Saturday","r":"суббота","c":3},{"e":"Sunday","r":"воскресенье","c":3},{"e":"January","r":"январь","c":3},{"e":"February","r":"февраль","c":3},{"e":"March","r":"март","c":3},{"e":"April","r":"апрель","c":3},{"e":"May","r":"май","c":3},{"e":"June","r":"июнь","c":3},{"e":"July","r":"июль","c":3},{"e":"August","r":"август","c":3},{"e":"September","r":"сентябрь","c":3},{"e":"October","r":"октябрь","c":3},{"e":"November","r":"ноябрь","c":3},{"e":"December","r":"декабрь","c":3},{"e":"day","r":"день","c":3},{"e":"week","r":"неделя","c":3},{"e":"month","r":"месяц","c":3},{"e":"year","r":"год","c":3},{"e":"today","r":"сегодня","c":3},{"e":"tomorrow","r":"завтра","c":3},{"e":"yesterday","r":"вчера","c":3},{"e":"morning","r":"утро","c":3},{"e":"afternoon","r":"день (после полудня)","c":3},{"e":"evening","r":"вечер","c":3},{"e":"night","r":"ночь","c":3},{"e":"hour","r":"час","c":3},{"e":"minute","r":"минута","c":3},{"e":"time","r":"время","c":3},{"e":"now","r":"сейчас","c":3},{"e":"soon","r":"скоро","c":3},{"e":"weekend","r":"выходные","c":3},{"e":"holiday","r":"праздник, отпуск","c":3},{"e":"birthday","r":"день рождения","c":3},{"e":"moment","r":"момент","c":3},{"e":"date","r":"дата, свидание","c":3},{"e":"season","r":"сезон, время года","c":3},{"e":"spring","r":"весна","c":3},{"e":"summer","r":"лето","c":3},{"e":"autumn","r":"осень","c":3},{"e":"winter","r":"зима","c":3},{"e":"red","r":"красный","c":4},{"e":"blue","r":"синий","c":4},{"e":"green","r":"зелёный","c":4},{"e":"yellow","r":"жёлтый","c":4},{"e":"black","r":"чёрный","c":4},{"e":"white","r":"белый","c":4},{"e":"orange","r":"оранжевый","c":4},{"e":"purple","r":"фиолетовый","c":4},{"e":"pink","r":"розовый","c":4},{"e":"brown","r":"коричневый","c":4},{"e":"gray","r":"серый","c":4},{"e":"gold","r":"золотой","c":4},{"e":"silver","r":"серебряный","c":4},{"e":"color","r":"цвет","c":4},{"e":"light","r":"светлый","c":4},{"e":"mother","r":"мать","c":5},{"e":"father","r":"отец","c":5},{"e":"mom","r":"мама","c":5},{"e":"dad","r":"папа","c":5},{"e":"parent","r":"родитель","c":5},{"e":"son","r":"сын","c":5},{"e":"daughter","r":"дочь","c":5},{"e":"child","r":"ребёнок","c":5},{"e":"children","r":"дети","c":5},{"e":"brother","r":"брат","c":5},{"e":"sister","r":"сестра","c":5},{"e":"grandmother","r":"бабушка","c":5},{"e":"grandfather","r":"дедушка","c":5},{"e":"aunt","r":"тётя","c":5},{"e":"uncle","r":"дядя","c":5},{"e":"cousin","r":"двоюродный брат/сестра","c":5},{"e":"husband","r":"муж","c":5},{"e":"wife","r":"жена","c":5},{"e":"baby","r":"малыш","c":5},{"e":"family","r":"семья","c":5},{"e":"friend","r":"друг","c":5},{"e":"boy","r":"мальчик","c":5},{"e":"girl","r":"девочка","c":5},{"e":"man","r":"мужчина","c":5},{"e":"woman","r":"женщина","c":5},{"e":"person","r":"человек","c":5},{"e":"people","r":"люди","c":5},{"e":"neighbor","r":"сосед","c":5},{"e":"guest","r":"гость","c":5},{"e":"stranger","r":"незнакомец","c":5},{"e":"be","r":"быть","c":6},{"e":"have","r":"иметь","c":6},{"e":"do","r":"делать","c":6},{"e":"say","r":"говорить, сказать","c":6},{"e":"go","r":"идти, ехать","c":6},{"e":"get","r":"получать","c":6},{"e":"make","r":"делать, создавать","c":6},{"e":"know","r":"знать","c":6},{"e":"think","r":"думать","c":6},{"e":"take","r":"брать","c":6},{"e":"see","r":"видеть","c":6},{"e":"come","r":"приходить","c":6},{"e":"want","r":"хотеть","c":6},{"e":"look","r":"смотреть","c":6},{"e":"use","r":"использовать","c":6},{"e":"find","r":"находить","c":6},{"e":"give","r":"давать","c":6},{"e":"tell","r":"рассказывать","c":6},{"e":"ask","r":"спрашивать","c":6},{"e":"work","r":"работать","c":6},{"e":"need","r":"нуждаться","c":6},{"e":"feel","r":"чувствовать","c":6},{"e":"try","r":"пытаться","c":6},{"e":"leave","r":"покидать, уходить","c":6},{"e":"call","r":"звать, звонить","c":6},{"e":"like","r":"нравиться","c":6},{"e":"love","r":"любить","c":6},{"e":"help","r":"помогать","c":6},{"e":"talk","r":"разговаривать","c":6},{"e":"turn","r":"поворачивать","c":6},{"e":"start","r":"начинать","c":6},{"e":"show","r":"показывать","c":6},{"e":"hear","r":"слышать","c":6},{"e":"play","r":"играть","c":6},{"e":"run","r":"бежать","c":6},{"e":"move","r":"двигаться","c":6},{"e":"live","r":"жить","c":6},{"e":"believe","r":"верить","c":6},{"e":"bring","r":"приносить","c":6},{"e":"happen","r":"случаться","c":6},{"e":"write","r":"писать","c":6},{"e":"sit","r":"сидеть","c":6},{"e":"stand","r":"стоять","c":6},{"e":"lose","r":"терять","c":6},{"e":"pay","r":"платить","c":6},{"e":"meet","r":"встречать","c":6},{"e":"learn","r":"учить(ся)","c":6},{"e":"change","r":"менять","c":6},{"e":"understand","r":"понимать","c":6},{"e":"watch","r":"смотреть, наблюдать","c":6},{"e":"follow","r":"следовать","c":6},{"e":"stop","r":"останавливать(ся)","c":6},{"e":"speak","r":"говорить","c":6},{"e":"read","r":"читать","c":6},{"e":"spend","r":"тратить, проводить","c":6},{"e":"grow","r":"расти","c":6},{"e":"open","r":"открывать","c":6},{"e":"walk","r":"идти пешка","c":6},{"e":"win","r":"выигрывать","c":6},{"e":"teach","r":"преподавать","c":6},{"e":"offer","r":"предлагать","c":6},{"e":"remember","r":"помнить","c":6},{"e":"buy","r":"покупать","c":6},{"e":"wait","r":"ждать","c":6},{"e":"serve","r":"обслуживать, подавать","c":6},{"e":"send","r":"отправлять","c":6},{"e":"build","r":"строить","c":6},{"e":"stay","r":"оставаться","c":6},{"e":"fall","r":"падать","c":6},{"e":"cut","r":"резать","c":6},{"e":"reach","r":"достигать","c":6},{"e":"eat","r":"есть","c":6},{"e":"drink","r":"пить","c":6},{"e":"sleep","r":"спать","c":6},{"e":"wake up","r":"просыпаться","c":6},{"e":"cook","r":"готовить","c":6},{"e":"clean","r":"чистить, убирать","c":6},{"e":"wash","r":"мыть, стирать","c":6},{"e":"drive","r":"водить","c":6},{"e":"fly","r":"летать","c":6},{"e":"swim","r":"плавать","c":6},{"e":"sing","r":"петь","c":6},{"e":"dance","r":"танцевать","c":6},{"e":"laugh","r":"смеяться","c":6},{"e":"cry","r":"плакать","c":6},{"e":"smile","r":"улыбаться","c":6},{"e":"sell","r":"продавать","c":6},{"e":"close","r":"закрывать","c":6},{"e":"carry","r":"нести","c":6},{"e":"catch","r":"ловить","c":6},{"e":"throw","r":"бросать","c":6},{"e":"break","r":"ломать","c":6},{"e":"fix","r":"чинить","c":6},{"e":"wear","r":"носить (одежду)","c":6},{"e":"choose","r":"выбирать","c":6},{"e":"listen","r":"слушать","c":6},{"e":"answer","r":"отвечать","c":6},{"e":"study","r":"изучать","c":6},{"e":"travel","r":"путешествовать","c":6},{"e":"visit","r":"посещать","c":6},{"e":"enjoy","r":"наслаждаться","c":6},{"e":"hope","r":"надеяться","c":6},{"e":"wish","r":"желать","c":6},{"e":"worry","r":"беспокоиться","c":6},{"e":"decide","r":"решать","c":6},{"e":"explain","r":"объяснять","c":6},{"e":"describe","r":"описывать","c":6},{"e":"agree","r":"соглашаться","c":6},{"e":"hate","r":"ненавидеть","c":6},{"e":"keep","r":"хранить, держать","c":6},{"e":"let","r":"позволять","c":6},{"e":"put","r":"класть","c":6},{"e":"mean","r":"значить","c":6},{"e":"begin","r":"начинать","c":6},{"e":"seem","r":"казаться","c":6},{"e":"become","r":"становиться","c":6},{"e":"hold","r":"держать","c":6},{"e":"add","r":"добавлять","c":6},{"e":"count","r":"считать","c":6},{"e":"check","r":"проверять","c":6},{"e":"draw","r":"рисовать","c":6},{"e":"cost","r":"стоить","c":6},{"e":"kick","r":"пинать","c":6},{"e":"jump","r":"прыгать","c":6},{"e":"smell","r":"пахнуть","c":6},{"e":"touch","r":"трогать","c":6},{"e":"taste","r":"пробовать на вкус","c":6},{"e":"kiss","r":"целовать","c":6},{"e":"marry","r":"жениться, выходить замуж","c":6},{"e":"save","r":"спасать, сохранять","c":6},{"e":"share","r":"делиться","c":6},{"e":"wonder","r":"интересоваться, гадать","c":6},{"e":"good","r":"хороший","c":7},{"e":"bad","r":"плохой","c":7},{"e":"big","r":"большой","c":7},{"e":"small","r":"маленький","c":7},{"e":"large","r":"крупный","c":7},{"e":"little","r":"маленький, немного","c":7},{"e":"long","r":"длинный","c":7},{"e":"short","r":"короткий, низкий","c":7},{"e":"high","r":"высокий","c":7},{"e":"low","r":"низкий","c":7},{"e":"old","r":"старый","c":7},{"e":"new","r":"новый","c":7},{"e":"young","r":"молодой","c":7},{"e":"hot","r":"горячий","c":7},{"e":"cold","r":"холодный","c":7},{"e":"warm","r":"тёплый","c":7},{"e":"cool","r":"прохладный, крутой","c":7},{"e":"fast","r":"быстрый","c":7},{"e":"slow","r":"медленный","c":7},{"e":"easy","r":"лёгкий","c":7},{"e":"hard","r":"трудный, твёрдый","c":7},{"e":"difficult","r":"сложный","c":7},{"e":"right","r":"правильный, правый","c":7},{"e":"wrong","r":"неправильный","c":7},{"e":"true","r":"истинный","c":7},{"e":"happy","r":"счастливый","c":7},{"e":"sad","r":"грустный","c":7},{"e":"angry","r":"злой","c":7},{"e":"tired","r":"усталый","c":7},{"e":"hungry","r":"голодный","c":7},{"e":"thirsty","r":"жаждущий","c":7},{"e":"full","r":"полный","c":7},{"e":"empty","r":"пустой","c":7},{"e":"dirty","r":"грязный","c":7},{"e":"wet","r":"мокрый","c":7},{"e":"dry","r":"сухой","c":7},{"e":"rich","r":"богатый","c":7},{"e":"poor","r":"бедный","c":7},{"e":"cheap","r":"дешёвый","c":7},{"e":"expensive","r":"дорогой","c":7},{"e":"beautiful","r":"красивый","c":7},{"e":"ugly","r":"уродливый","c":7},{"e":"nice","r":"милый, приятный","c":7},{"e":"strong","r":"сильный","c":7},{"e":"weak","r":"слабый","c":7},{"e":"heavy","r":"тяжёлый","c":7},{"e":"dark","r":"тёмный","c":7},{"e":"bright","r":"яркий","c":7},{"e":"loud","r":"громкий","c":7},{"e":"quiet","r":"тихий","c":7},{"e":"soft","r":"мягкий","c":7},{"e":"sweet","r":"сладкий","c":7},{"e":"kind","r":"добрый","c":7},{"e":"funny","r":"смешной","c":7},{"e":"serious","r":"серьёзный","c":7},{"e":"important","r":"важный","c":7},{"e":"dangerous","r":"опасный","c":7},{"e":"safe","r":"безопасный","c":7},{"e":"free","r":"свободный, бесплатный","c":7},{"e":"busy","r":"занятый","c":7},{"e":"ready","r":"готовый","c":7},{"e":"same","r":"одинаковый","c":7},{"e":"different","r":"разный","c":7},{"e":"whole","r":"целый","c":7},{"e":"real","r":"настоящий","c":7},{"e":"sure","r":"уверенный","c":7},{"e":"best","r":"лучший","c":7},{"e":"better","r":"лучше","c":7},{"e":"worse","r":"хуже","c":7},{"e":"many","r":"много (исч.)","c":7},{"e":"much","r":"много (неисч.)","c":7},{"e":"few","r":"мало (исч.)","c":7},{"e":"enough","r":"достаточно","c":7},{"e":"more","r":"больше","c":7},{"e":"less","r":"меньше","c":7},{"e":"most","r":"большинство","c":7},{"e":"all","r":"весь, все","c":7},{"e":"some","r":"некоторые","c":7},{"e":"any","r":"любой","c":7},{"e":"every","r":"каждый","c":7},{"e":"each","r":"каждый","c":7},{"e":"both","r":"оба","c":7},{"e":"near","r":"близкий","c":7},{"e":"far","r":"далёкий","c":7},{"e":"possible","r":"возможный","c":7},{"e":"famous","r":"знаменитый","c":7},{"e":"special","r":"особый","c":7},{"e":"modern","r":"современный","c":7},{"e":"simple","r":"простой","c":7},{"e":"clear","r":"ясный","c":7},{"e":"deep","r":"глубокий","c":7},{"e":"wide","r":"широкий","c":7},{"e":"narrow","r":"узкий","c":7},{"e":"thick","r":"толстый","c":7},{"e":"thin","r":"тонкий, худой","c":7},{"e":"fat","r":"толстый","c":7},{"e":"healthy","r":"здоровый","c":7},{"e":"sick","r":"больной","c":7},{"e":"tall","r":"высокий (о человеке)","c":7},{"e":"pretty","r":"хорошенький","c":7},{"e":"comfortable","r":"удобный","c":7},{"e":"normal","r":"нормальный","c":7},{"e":"perfect","r":"идеальный","c":7},{"e":"boring","r":"скучный","c":7},{"e":"interesting","r":"интересный","c":7},{"e":"delicious","r":"вкусный","c":7},{"e":"afraid","r":"испуганный","c":7},{"e":"proud","r":"гордый","c":7},{"e":"polite","r":"вежливый","c":7},{"e":"honest","r":"честный","c":7},{"e":"lucky","r":"удачливый","c":7},{"e":"very","r":"очень","c":8},{"e":"really","r":"действительно","c":8},{"e":"too","r":"слишком, тоже","c":8},{"e":"so","r":"так, поэтому","c":8},{"e":"just","r":"просто, только что","c":8},{"e":"only","r":"только","c":8},{"e":"also","r":"также","c":8},{"e":"still","r":"всё ещё","c":8},{"e":"already","r":"уже","c":8},{"e":"yet","r":"ещё, уже","c":8},{"e":"always","r":"всегда","c":8},{"e":"never","r":"никогда","c":8},{"e":"often","r":"часто","c":8},{"e":"sometimes","r":"иногда","c":8},{"e":"usually","r":"обычно","c":8},{"e":"again","r":"снова","c":8},{"e":"here","r":"здесь","c":8},{"e":"there","r":"там","c":8},{"e":"well","r":"хорошо","c":8},{"e":"quickly","r":"быстро","c":8},{"e":"slowly","r":"медленно","c":8},{"e":"carefully","r":"осторожно","c":8},{"e":"almost","r":"почти","c":8},{"e":"maybe","r":"может быть","c":8},{"e":"perhaps","r":"возможно","c":8},{"e":"probably","r":"вероятно","c":8},{"e":"finally","r":"наконец","c":8},{"e":"suddenly","r":"вдруг","c":8},{"e":"together","r":"вместе","c":8},{"e":"alone","r":"один, в одиночестве","c":8},{"e":"then","r":"затем","c":8},{"e":"ago","r":"тому назад","c":8},{"e":"early","r":"рано","c":8},{"e":"late","r":"поздно","c":8},{"e":"everywhere","r":"везде","c":8},{"e":"somewhere","r":"где-то","c":8},{"e":"anyway","r":"в любом случае","c":8},{"e":"instead","r":"вместо","c":8},{"e":"actually","r":"на самом деле","c":8},{"e":"especially","r":"особенно","c":8},{"e":"quite","r":"довольно","c":8},{"e":"even","r":"даже","c":8},{"e":"of course","r":"конечно","c":8},{"e":"at least","r":"по крайней мере","c":8},{"e":"in","r":"в","c":9},{"e":"on","r":"на","c":9},{"e":"at","r":"у, в (о месте/времени)","c":9},{"e":"to","r":"к, в","c":9},{"e":"from","r":"из, от","c":9},{"e":"with","r":"с","c":9},{"e":"without","r":"без","c":9},{"e":"by","r":"у, к, посредством","c":9},{"e":"for","r":"для","c":9},{"e":"of","r":"из, о (принадлежность)","c":9},{"e":"about","r":"о, около","c":9},{"e":"under","r":"под","c":9},{"e":"over","r":"над, через","c":9},{"e":"above","r":"выше","c":9},{"e":"below","r":"ниже","c":9},{"e":"between","r":"между","c":9},{"e":"through","r":"через, сквозь","c":9},{"e":"during","r":"во время","c":9},{"e":"before","r":"до, перед","c":9},{"e":"after","r":"после","c":9},{"e":"since","r":"с (тех пор)","c":9},{"e":"until","r":"до (тех пор)","c":9},{"e":"into","r":"в (внутрь)","c":9},{"e":"out","r":"из, наружу","c":9},{"e":"up","r":"вверх","c":9},{"e":"down","r":"вниз","c":9},{"e":"around","r":"вокруг","c":9},{"e":"across","r":"через, поперёк","c":9},{"e":"behind","r":"позади","c":9},{"e":"next to","r":"рядом с","c":9},{"e":"in front of","r":"перед","c":9},{"e":"against","r":"против","c":9},{"e":"and","r":"и","c":9},{"e":"or","r":"или","c":9},{"e":"but","r":"но","c":9},{"e":"because","r":"потому что","c":9},{"e":"if","r":"если","c":9},{"e":"while","r":"пока","c":9},{"e":"although","r":"хотя","c":9},{"e":"however","r":"однако","c":9},{"e":"than","r":"чем","c":9},{"e":"as","r":"как","c":9},{"e":"so that","r":"так чтобы","c":9},{"e":"food","r":"еда","c":10},{"e":"water","r":"вода","c":10},{"e":"bread","r":"хлеб","c":10},{"e":"milk","r":"молоко","c":10},{"e":"egg","r":"яйцо","c":10},{"e":"meat","r":"мясо","c":10},{"e":"chicken","r":"курица","c":10},{"e":"fish","r":"рыба","c":10},{"e":"rice","r":"рис","c":10},{"e":"soup","r":"суп","c":10},{"e":"salad","r":"салат","c":10},{"e":"cheese","r":"сыр","c":10},{"e":"butter","r":"масло сливочное","c":10},{"e":"sugar","r":"сахар","c":10},{"e":"salt","r":"соль","c":10},{"e":"pepper","r":"перец","c":10},{"e":"fruit","r":"фрукт","c":10},{"e":"apple","r":"яблоко","c":10},{"e":"banana","r":"банан","c":10},{"e":"lemon","r":"лимон","c":10},{"e":"grape","r":"виноград","c":10},{"e":"vegetable","r":"овощ","c":10},{"e":"potato","r":"картофель","c":10},{"e":"tomato","r":"помидор","c":10},{"e":"onion","r":"лук","c":10},{"e":"carrot","r":"морковь","c":10},{"e":"coffee","r":"кофе","c":10},{"e":"tea","r":"чай","c":10},{"e":"juice","r":"сок","c":10},{"e":"wine","r":"вино","c":10},{"e":"beer","r":"пиво","c":10},{"e":"cake","r":"торт","c":10},{"e":"cookie","r":"печенье","c":10},{"e":"chocolate","r":"шоколад","c":10},{"e":"ice cream","r":"мороженое","c":10},{"e":"breakfast","r":"завтрак","c":10},{"e":"lunch","r":"обед","c":10},{"e":"dinner","r":"ужин","c":10},{"e":"meal","r":"приём пищи","c":10},{"e":"plate","r":"тарелка","c":10},{"e":"cup","r":"чашка","c":10},{"e":"glass","r":"стакан","c":10},{"e":"bottle","r":"бутылка","c":10},{"e":"spoon","r":"ложка","c":10},{"e":"fork","r":"вилка","c":10},{"e":"knife","r":"нож","c":10},{"e":"menu","r":"меню","c":10},{"e":"restaurant","r":"ресторан","c":10},{"e":"sandwich","r":"бутерброд","c":10},{"e":"pizza","r":"пицца","c":10},{"e":"pasta","r":"паста","c":10},{"e":"honey","r":"мёд","c":10},{"e":"flour","r":"мука","c":10},{"e":"oil","r":"масло растительное","c":10},{"e":"nut","r":"орех","c":10},{"e":"recipe","r":"рецепт","c":10},{"e":"dish","r":"блюдо","c":10},{"e":"snack","r":"перекус","c":10},{"e":"body","r":"тело","c":11},{"e":"head","r":"голова","c":11},{"e":"hair","r":"волосы","c":11},{"e":"face","r":"лицо","c":11},{"e":"eye","r":"глаз","c":11},{"e":"ear","r":"ухо","c":11},{"e":"nose","r":"нос","c":11},{"e":"mouth","r":"рот","c":11},{"e":"tooth","r":"зуб","c":11},{"e":"tongue","r":"язык","c":11},{"e":"neck","r":"шея","c":11},{"e":"shoulder","r":"плечо","c":11},{"e":"arm","r":"рука (от плеча)","c":11},{"e":"hand","r":"рука (кисть)","c":11},{"e":"finger","r":"палец","c":11},{"e":"leg","r":"нога","c":11},{"e":"foot","r":"ступня","c":11},{"e":"knee","r":"колено","c":11},{"e":"back","r":"спина","c":11},{"e":"chest","r":"грудь","c":11},{"e":"stomach","r":"живот","c":11},{"e":"heart","r":"сердце","c":11},{"e":"skin","r":"кожа","c":11},{"e":"bone","r":"кость","c":11},{"e":"blood","r":"кровь","c":11},{"e":"brain","r":"мозг","c":11},{"e":"health","r":"здоровье","c":11},{"e":"doctor","r":"врач","c":11},{"e":"nurse","r":"медсестра","c":11},{"e":"hospital","r":"больница","c":11},{"e":"medicine","r":"лекарство","c":11},{"e":"pain","r":"боль","c":11},{"e":"fever","r":"жар","c":11},{"e":"clothes","r":"одежда","c":12},{"e":"shirt","r":"рубашка","c":12},{"e":"t-shirt","r":"футболка","c":12},{"e":"dress","r":"платье","c":12},{"e":"skirt","r":"юбка","c":12},{"e":"pants","r":"брюки","c":12},{"e":"jeans","r":"джинсы","c":12},{"e":"jacket","r":"куртка","c":12},{"e":"coat","r":"пальто","c":12},{"e":"sweater","r":"свитер","c":12},{"e":"suit","r":"костюм","c":12},{"e":"shoe","r":"туфля, обувь","c":12},{"e":"boot","r":"ботинок","c":12},{"e":"sock","r":"носок","c":12},{"e":"hat","r":"шляпа","c":12},{"e":"cap","r":"кепка","c":12},{"e":"scarf","r":"шарф","c":12},{"e":"glove","r":"перчатка","c":12},{"e":"belt","r":"ремень","c":12},{"e":"tie","r":"галстук","c":12},{"e":"glasses","r":"очки","c":12},{"e":"ring","r":"кольцо","c":12},{"e":"bag","r":"сумка","c":12},{"e":"pocket","r":"карман","c":12},{"e":"button","r":"пуговица","c":12},{"e":"underwear","r":"нижнее бельё","c":12},{"e":"umbrella","r":"зонт","c":12},{"e":"wallet","r":"кошелёк","c":12},{"e":"size","r":"размер","c":12},{"e":"house","r":"дом","c":13},{"e":"home","r":"дом (родной)","c":13},{"e":"apartment","r":"квартира","c":13},{"e":"room","r":"комната","c":13},{"e":"kitchen","r":"кухня","c":13},{"e":"bedroom","r":"спальня","c":13},{"e":"bathroom","r":"ванная","c":13},{"e":"living room","r":"гостиная","c":13},{"e":"door","r":"дверь","c":13},{"e":"window","r":"окно","c":13},{"e":"wall","r":"стена","c":13},{"e":"floor","r":"пол","c":13},{"e":"ceiling","r":"потолок","c":13},{"e":"roof","r":"крыша","c":13},{"e":"stairs","r":"лестница","c":13},{"e":"table","r":"стол","c":13},{"e":"chair","r":"стул","c":13},{"e":"bed","r":"кровать","c":13},{"e":"sofa","r":"диван","c":13},{"e":"desk","r":"письменный стол","c":13},{"e":"shelf","r":"полка","c":13},{"e":"closet","r":"шкаф","c":13},{"e":"drawer","r":"ящик","c":13},{"e":"mirror","r":"зеркало","c":13},{"e":"lamp","r":"лампа","c":13},{"e":"clock","r":"часы настенные","c":13},{"e":"picture","r":"картина, фото","c":13},{"e":"carpet","r":"ковёр","c":13},{"e":"curtain","r":"штора","c":13},{"e":"key","r":"ключ","c":13},{"e":"garden","r":"сад","c":13},{"e":"yard","r":"двор","c":13},{"e":"garage","r":"гараж","c":13},{"e":"stove","r":"плита","c":13},{"e":"fridge","r":"холодильник","c":13},{"e":"oven","r":"духовка","c":13},{"e":"sink","r":"раковина","c":13},{"e":"towel","r":"полотенце","c":13},{"e":"soap","r":"мыло","c":13},{"e":"pillow","r":"подушка","c":13},{"e":"blanket","r":"одеяло","c":13},{"e":"furniture","r":"мебель","c":13},{"e":"toilet","r":"туалет","c":13},{"e":"garbage","r":"мусор","c":13},{"e":"animal","r":"животное","c":14},{"e":"dog","r":"собака","c":14},{"e":"cat","r":"кошка","c":14},{"e":"bird","r":"птица","c":14},{"e":"horse","r":"лошадь","c":14},{"e":"cow","r":"корова","c":14},{"e":"pig","r":"свинья","c":14},{"e":"sheep","r":"овца","c":14},{"e":"goat","r":"коза","c":14},{"e":"duck","r":"утка","c":14},{"e":"rabbit","r":"кролик","c":14},{"e":"mouse","r":"мышь","c":14},{"e":"rat","r":"крыса","c":14},{"e":"lion","r":"лев","c":14},{"e":"tiger","r":"тигр","c":14},{"e":"bear","r":"медведь","c":14},{"e":"wolf","r":"волк","c":14},{"e":"fox","r":"лиса","c":14},{"e":"elephant","r":"слон","c":14},{"e":"monkey","r":"обезьяна","c":14},{"e":"snake","r":"змея","c":14},{"e":"frog","r":"лягушка","c":14},{"e":"bee","r":"пчела","c":14},{"e":"spider","r":"паук","c":14},{"e":"ant","r":"муравей","c":14},{"e":"butterfly","r":"бабочка","c":14},{"e":"insect","r":"насекомое","c":14},{"e":"shark","r":"акула","c":14},{"e":"whale","r":"кит","c":14},{"e":"dolphin","r":"дельфин","c":14},{"e":"wing","r":"крыло","c":14},{"e":"tail","r":"хвост","c":14},{"e":"pet","r":"домашний питомец","c":14},{"e":"zoo","r":"зоопарк","c":14},{"e":"deer","r":"олень","c":14},{"e":"turtle","r":"черепаха","c":14},{"e":"owl","r":"сова","c":14},{"e":"eagle","r":"орёл","c":14},{"e":"bat","r":"летучая мышь","c":14},{"e":"nature","r":"природа","c":15},{"e":"sun","r":"солнце","c":15},{"e":"moon","r":"луна","c":15},{"e":"star","r":"звезда","c":15},{"e":"sky","r":"небо","c":15},{"e":"cloud","r":"облако","c":15},{"e":"rain","r":"дождь","c":15},{"e":"snow","r":"снег","c":15},{"e":"wind","r":"ветер","c":15},{"e":"storm","r":"буря","c":15},{"e":"weather","r":"погода","c":15},{"e":"ice","r":"лёд","c":15},{"e":"fire","r":"огонь","c":15},{"e":"earth","r":"земля","c":15},{"e":"ground","r":"земля, почва","c":15},{"e":"air","r":"воздух","c":15},{"e":"sea","r":"море","c":15},{"e":"ocean","r":"океан","c":15},{"e":"lake","r":"озеро","c":15},{"e":"river","r":"река","c":15},{"e":"mountain","r":"гора","c":15},{"e":"hill","r":"холм","c":15},{"e":"beach","r":"пляж","c":15},{"e":"forest","r":"лес","c":15},{"e":"tree","r":"дерево","c":15},{"e":"flower","r":"цветок","c":15},{"e":"grass","r":"трава","c":15},{"e":"leaf","r":"лист","c":15},{"e":"plant","r":"растение","c":15},{"e":"wood","r":"дерево (материал)","c":15},{"e":"stone","r":"камень","c":15},{"e":"rock","r":"скала","c":15},{"e":"sand","r":"песок","c":15},{"e":"field","r":"поле","c":15},{"e":"island","r":"остров","c":15},{"e":"desert","r":"пустыня","c":15},{"e":"valley","r":"долина","c":15},{"e":"world","r":"мир","c":15},{"e":"sunny","r":"солнечный","c":15},{"e":"cloudy","r":"облачный","c":15},{"e":"rainy","r":"дождливый","c":15},{"e":"windy","r":"ветреный","c":15},{"e":"temperature","r":"температура","c":15},{"e":"city","r":"город","c":16},{"e":"town","r":"городок","c":16},{"e":"village","r":"деревня","c":16},{"e":"street","r":"улица","c":16},{"e":"road","r":"дорога","c":16},{"e":"way","r":"путь","c":16},{"e":"place","r":"место","c":16},{"e":"building","r":"здание","c":16},{"e":"shop","r":"магазин","c":16},{"e":"store","r":"магазин","c":16},{"e":"market","r":"рынок","c":16},{"e":"bank","r":"банк","c":16},{"e":"school","r":"школа","c":16},{"e":"university","r":"университет","c":16},{"e":"library","r":"библиотека","c":16},{"e":"church","r":"церковь","c":16},{"e":"hotel","r":"отель","c":16},{"e":"cafe","r":"кафе","c":16},{"e":"bar","r":"бар","c":16},{"e":"park","r":"парк","c":16},{"e":"museum","r":"музей","c":16},{"e":"cinema","r":"кинотеатр","c":16},{"e":"theater","r":"театр","c":16},{"e":"station","r":"станция","c":16},{"e":"airport","r":"аэропорт","c":16},{"e":"bridge","r":"мост","c":16},{"e":"corner","r":"угол","c":16},{"e":"center","r":"центр","c":16},{"e":"office","r":"офис","c":16},{"e":"factory","r":"завод","c":16},{"e":"farm","r":"ферма","c":16},{"e":"post office","r":"почта","c":16},{"e":"police station","r":"полицейский участок","c":16},{"e":"pharmacy","r":"аптека","c":16},{"e":"bus stop","r":"автобусная остановка","c":16},{"e":"map","r":"карта","c":16},{"e":"address","r":"адрес","c":16},{"e":"car","r":"машина","c":17},{"e":"bus","r":"автобус","c":17},{"e":"train","r":"поезд","c":17},{"e":"plane","r":"самолёт","c":17},{"e":"boat","r":"лодка","c":17},{"e":"ship","r":"корабль","c":17},{"e":"bike","r":"велосипед","c":17},{"e":"motorcycle","r":"мотоцикл","c":17},{"e":"truck","r":"грузовик","c":17},{"e":"taxi","r":"такси","c":17},{"e":"subway","r":"метро","c":17},{"e":"ticket","r":"билет","c":17},{"e":"trip","r":"поездка","c":17},{"e":"journey","r":"путешествие","c":17},{"e":"driver","r":"водитель","c":17},{"e":"wheel","r":"колесо","c":17},{"e":"engine","r":"двигатель","c":17},{"e":"gas","r":"бензин","c":17},{"e":"speed","r":"скорость","c":17},{"e":"traffic","r":"движение, пробка","c":17},{"e":"passenger","r":"пассажир","c":17},{"e":"flight","r":"рейс","c":17},{"e":"seat","r":"сиденье","c":17},{"e":"parking","r":"парковка","c":17},{"e":"distance","r":"расстояние","c":17},{"e":"route","r":"маршрут","c":17},{"e":"job","r":"работа","c":18},{"e":"teacher","r":"учитель","c":18},{"e":"student","r":"студент","c":18},{"e":"engineer","r":"инженер","c":18},{"e":"lawyer","r":"юрист","c":18},{"e":"police officer","r":"полицейский","c":18},{"e":"firefighter","r":"пожарный","c":18},{"e":"waiter","r":"официант","c":18},{"e":"farmer","r":"фермер","c":18},{"e":"worker","r":"рабочий","c":18},{"e":"manager","r":"менеджер","c":18},{"e":"boss","r":"начальник","c":18},{"e":"secretary","r":"секретарь","c":18},{"e":"artist","r":"художник","c":18},{"e":"writer","r":"писатель","c":18},{"e":"singer","r":"певец","c":18},{"e":"actor","r":"актёр","c":18},{"e":"scientist","r":"учёный","c":18},{"e":"businessman","r":"бизнесмен","c":18},{"e":"seller","r":"продавец","c":18},{"e":"customer","r":"клиент","c":18},{"e":"company","r":"компания","c":18},{"e":"salary","r":"зарплата","c":18},{"e":"meeting","r":"встреча, собрание","c":18},{"e":"colleague","r":"коллега","c":18},{"e":"career","r":"карьера","c":18},{"e":"employee","r":"сотрудник","c":18},{"e":"class","r":"класс, урок","c":19},{"e":"lesson","r":"урок","c":19},{"e":"book","r":"книга","c":19},{"e":"notebook","r":"тетрадь","c":19},{"e":"pen","r":"ручка","c":19},{"e":"pencil","r":"карандаш","c":19},{"e":"paper","r":"бумага","c":19},{"e":"page","r":"страница","c":19},{"e":"word","r":"слово","c":19},{"e":"letter","r":"буква, письмо","c":19},{"e":"sentence","r":"предложение","c":19},{"e":"question","r":"вопрос","c":19},{"e":"test","r":"тест","c":19},{"e":"exam","r":"экзамен","c":19},{"e":"homework","r":"домашка","c":19},{"e":"grade","r":"оценка","c":19},{"e":"subject","r":"предмет","c":19},{"e":"math","r":"математика","c":19},{"e":"history","r":"история","c":19},{"e":"science","r":"наука","c":19},{"e":"language","r":"язык","c":19},{"e":"dictionary","r":"словарь","c":19},{"e":"board","r":"доска","c":19},{"e":"classroom","r":"класс (комната)","c":19},{"e":"mistake","r":"ошибка","c":19},{"e":"example","r":"пример","c":19},{"e":"knowledge","r":"знание","c":19},{"e":"phone","r":"телефон","c":20},{"e":"computer","r":"компьютер","c":20},{"e":"laptop","r":"ноутбук","c":20},{"e":"screen","r":"экран","c":20},{"e":"keyboard","r":"клавиатура","c":20},{"e":"internet","r":"интернет","c":20},{"e":"email","r":"электронная почта","c":20},{"e":"message","r":"сообщение","c":20},{"e":"website","r":"веб-сайт","c":20},{"e":"app","r":"приложение","c":20},{"e":"program","r":"программа","c":20},{"e":"file","r":"файл","c":20},{"e":"password","r":"пароль","c":20},{"e":"camera","r":"камера","c":20},{"e":"photo","r":"фото","c":20},{"e":"video","r":"видео","c":20},{"e":"music","r":"музыка","c":20},{"e":"TV","r":"телевизор","c":20},{"e":"radio","r":"радио","c":20},{"e":"battery","r":"батарея","c":20},{"e":"charger","r":"зарядка","c":20},{"e":"printer","r":"принтер","c":20},{"e":"machine","r":"машина, механизм","c":20},{"e":"robot","r":"робот","c":20},{"e":"network","r":"сеть","c":20},{"e":"data","r":"данные","c":20},{"e":"device","r":"устройство","c":20},{"e":"game","r":"игра","c":20},{"e":"news","r":"новости","c":20},{"e":"feeling","r":"чувство","c":21},{"e":"emotion","r":"эмоция","c":21},{"e":"scared","r":"напуганный","c":21},{"e":"surprised","r":"удивлённый","c":21},{"e":"excited","r":"взволнованный","c":21},{"e":"bored","r":"скучающий","c":21},{"e":"worried","r":"обеспокоенный","c":21},{"e":"nervous","r":"нервный","c":21},{"e":"calm","r":"спокойный","c":21},{"e":"shy","r":"застенчивый","c":21},{"e":"lonely","r":"одинокий","c":21},{"e":"jealous","r":"ревнивый","c":21},{"e":"confused","r":"растерянный","c":21},{"e":"fear","r":"страх","c":21},{"e":"joy","r":"радость","c":21},{"e":"stress","r":"стресс","c":21},{"e":"money","r":"деньги","c":22},{"e":"price","r":"цена","c":22},{"e":"cash","r":"наличные","c":22},{"e":"card","r":"карта","c":22},{"e":"coin","r":"монета","c":22},{"e":"dollar","r":"доллар","c":22},{"e":"cent","r":"цент","c":22},{"e":"bill","r":"счёт, купюра","c":22},{"e":"receipt","r":"чек","c":22},{"e":"sale","r":"распродажа","c":22},{"e":"discount","r":"скидка","c":22},{"e":"account","r":"счёт (в банке)","c":22},{"e":"credit","r":"кредит","c":22},{"e":"budget","r":"бюджет","c":22},{"e":"gift","r":"подарок","c":22},{"e":"sport","r":"спорт","c":23},{"e":"ball","r":"мяч","c":23},{"e":"team","r":"команда","c":23},{"e":"player","r":"игрок","c":23},{"e":"football","r":"футбол","c":23},{"e":"soccer","r":"футбол (амер.)","c":23},{"e":"basketball","r":"баскетбол","c":23},{"e":"tennis","r":"теннис","c":23},{"e":"swimming","r":"плавание","c":23},{"e":"running","r":"бег","c":23},{"e":"gym","r":"спортзал","c":23},{"e":"exercise","r":"упражнение","c":23},{"e":"score","r":"счёт","c":23},{"e":"match","r":"матч","c":23},{"e":"movie","r":"фильм","c":23},{"e":"film","r":"фильм","c":23},{"e":"song","r":"песня","c":23},{"e":"party","r":"вечеринка","c":23},{"e":"hobby","r":"хобби","c":23},{"e":"art","r":"искусство","c":23},{"e":"guitar","r":"гитара","c":23},{"e":"fun","r":"веселье","c":23},{"e":"thing","r":"вещь","c":24},{"e":"life","r":"жизнь","c":24},{"e":"part","r":"часть","c":24},{"e":"case","r":"случай","c":24},{"e":"point","r":"точка, суть","c":24},{"e":"group","r":"группа","c":24},{"e":"problem","r":"проблема","c":24},{"e":"fact","r":"факт","c":24},{"e":"idea","r":"идея","c":24},{"e":"story","r":"история","c":24},{"e":"name","r":"имя","c":24},{"e":"power","r":"сила, власть","c":24},{"e":"line","r":"линия","c":24},{"e":"end","r":"конец","c":24},{"e":"side","r":"сторона","c":24},{"e":"business","r":"дело, бизнес","c":24},{"e":"service","r":"услуга","c":24},{"e":"system","r":"система","c":24},{"e":"area","r":"область","c":24},{"e":"reason","r":"причина","c":24},{"e":"result","r":"результат","c":24},{"e":"piece","r":"кусок","c":24},{"e":"box","r":"коробка","c":24},{"e":"list","r":"список","c":24},{"e":"plan","r":"план","c":24},{"e":"event","r":"событие","c":24},{"e":"truth","r":"правда","c":24},{"e":"lie","r":"ложь","c":24},{"e":"chance","r":"шанс","c":24},{"e":"choice","r":"выбор","c":24},{"e":"rule","r":"правило","c":24},{"e":"law","r":"закон","c":24},{"e":"dream","r":"мечта, сон","c":24},{"e":"mind","r":"разум","c":24},{"e":"voice","r":"голос","c":24},{"e":"sound","r":"звук","c":24},{"e":"noise","r":"шум","c":24},{"e":"project","r":"проект","c":24},{"e":"stuff","r":"вещи, штуки","c":24},{"e":"space","r":"пространство","c":24},{"e":"energy","r":"энергия","c":24},{"e":"future","r":"будущее","c":24},{"e":"past","r":"прошлое","c":24},{"e":"present","r":"настоящее","c":24},{"e":"beginning","r":"начало","c":24},{"e":"middle","r":"середина","c":24},{"e":"top","r":"верх","c":24},{"e":"bottom","r":"низ","c":24},{"e":"hello","r":"привет, здравствуйте","c":25},{"e":"hi","r":"привет","c":25},{"e":"goodbye","r":"до свидания","c":25},{"e":"bye","r":"пока","c":25},{"e":"good morning","r":"доброе утро","c":25},{"e":"good night","r":"спокойной ночи","c":25},{"e":"please","r":"пожалуйста (просьба)","c":25},{"e":"thank you","r":"спасибо","c":25},{"e":"thanks","r":"спасибо","c":25},{"e":"you're welcome","r":"пожалуйста (в ответ)","c":25},{"e":"sorry","r":"извини","c":25},{"e":"excuse me","r":"простите (обратиться)","c":25},{"e":"yes","r":"да","c":25},{"e":"no","r":"нет","c":25},{"e":"okay","r":"хорошо, ладно","c":25},{"e":"welcome","r":"добро пожаловать","c":25},{"e":"nice to meet you","r":"приятно познакомиться","c":25},{"e":"how are you","r":"как дела","c":25},{"e":"see you","r":"увидимся","c":25},{"e":"take care","r":"береги себя","c":25},{"e":"congratulations","r":"поздравляю","c":25},{"e":"good luck","r":"удачи","c":25},{"e":"cheers","r":"будем здоровы","c":25},{"e":"no problem","r":"без проблем","c":25},{"e":"I don't know","r":"я не знаю","c":25},{"e":"I understand","r":"я понимаю","c":25}]};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+
+/* ---- Telegram ---- */
+const tg = window.Telegram && window.Telegram.WebApp;
+function tgInit(){
+  if(!tg) return;
+  try{ tg.ready(); tg.expand(); }catch(e){}
+  try{ tg.setHeaderColor('#0F1115'); tg.setBackgroundColor('#0F1115'); }catch(e){}
+  try{ tg.disableVerticalSwipes && tg.disableVerticalSwipes(); }catch(e){}
+  const setH=()=>{ const h=tg.viewportStableHeight||tg.viewportHeight; if(h) document.documentElement.style.setProperty('--vh',h+'px'); };
+  setH(); try{ tg.onEvent('viewportChanged', setH); }catch(e){}
+}
+function haptic(kind){ try{ tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred(kind); }catch(e){} }
+function tap(){ try{ tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred('light'); }catch(e){} }
+tgInit();
+$('#sub').textContent = DATA.words.length + ' слов для начинающих';
+
+/* ---- helpers ---- */
+const normE=s=>s.toLowerCase().trim().replace(/\s+/g," ");
+const normL=s=>s.toLowerCase().replace(/[^a-z0-9]/g,"");
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=[...Array(n+1).keys()],c=new Array(n+1);
+  for(let i=1;i<=m;i++){c[0]=i;for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));[p,c]=[c,p];}return p[n];}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+const esc=s=>s.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+function withHint(ru){return esc(ru).replace(/\s*\(([^)]+)\)/,' <small>$1</small>');}
+
+/* =================== BROWSE =================== */
+let activeCat=-1, hideT=false;
+(function buildBrowse(){
+  const chips=$('#chips');
+  let ch=`<button class="chip on" data-c="-1">Все</button>`;
+  DATA.cats.forEach((c,i)=>{ ch+=`<button class="chip" data-c="${i}">${esc(c.ru)}</button>`; });
+  chips.innerHTML=ch;
+  chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
+    $$('.chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+    activeCat=+b.dataset.c;tap();applyFilter();
+    const v=$('#browse');v.scrollTo({top:0,behavior:'smooth'});
+  });
+
+  const list=$('#list');
+  let html='';
+  DATA.cats.forEach((c,ci)=>{
+    const ws=DATA.words.filter(w=>w.c===ci);
+    if(!ws.length)return;
+    html+=`<div class="gh" data-h="${ci}"><span class="rn">${esc(c.ru)}</span><span class="en">${esc(c.en)} · ${ws.length}</span><span class="ln"></span></div>`;
+    ws.forEach(w=>{
+      const s=(w.e+' '+w.r).toLowerCase();
+      html+=`<div class="row" data-c="${ci}" data-s="${esc(s)}"><span class="en">${esc(w.e)}</span><span class="ru">${withHint(w.r)}</span></div>`;
+    });
+  });
+  html+=`<div class="empty" id="empty" style="display:none">Ничего не найдено</div>`;
+  list.innerHTML=html;
+
+  list.addEventListener('click',e=>{const r=e.target.closest('.row');if(r && hideT)r.classList.toggle('rev');});
+})();
+
+const rows=$$('#list .row'), heads=$$('#list .gh');
+function applyFilter(){
+  const q=$('#q').value.toLowerCase().trim();
+  const seen={}; let any=false;
+  rows.forEach(r=>{
+    const okC=activeCat<0||+r.dataset.c===activeCat;
+    const okQ=!q||r.dataset.s.indexOf(q)>-1;
+    const vis=okC&&okQ; r.style.display=vis?'':'none';
+    if(vis){seen[r.dataset.c]=1;any=true;}
+  });
+  heads.forEach(h=>{h.style.display=seen[h.dataset.h]?'':'none';});
+  $('#empty').style.display=any?'none':'';
+}
+$('#q').addEventListener('input',()=>{$('#clear').classList.toggle('on',!!$('#q').value);applyFilter();});
+$('#clear').addEventListener('click',()=>{$('#q').value='';$('#clear').classList.remove('on');applyFilter();$('#q').focus();});
+$('#eye').addEventListener('click',()=>{hideT=!hideT;$('#eye').classList.toggle('on',hideT);
+  $('#list').classList.toggle('hide',hideT);if(!hideT)$$('#list .row.rev').forEach(r=>r.classList.remove('rev'));tap();});
+
+/* =================== TABS =================== */
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  $$('#tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  const t=b.dataset.tab;$('#browse').classList.toggle('on',t==='browse');$('#train').classList.toggle('on',t==='train');tap();});
+
+/* =================== TRAINER =================== */
+const PMAP=new Map();
+DATA.words.forEach(w=>{if(!PMAP.has(w.r))PMAP.set(w.r,{r:w.r,a:[],c:w.c});const o=PMAP.get(w.r);if(!o.a.includes(w.e))o.a.push(w.e);});
+const PROMPTS=[...PMAP.values()];
+
+(function buildCatSel(){
+  const cc={}; PROMPTS.forEach(p=>cc[p.c]=(cc[p.c]||0)+1);
+  let h=`<option value="-1">Все темы · ${PROMPTS.length}</option>`;
+  DATA.cats.forEach((c,i)=>{ if(cc[i]) h+=`<option value="${i}">${esc(c.ru)} · ${cc[i]}</option>`; });
+  $('#catSel').innerHTML=h;
+})();
+
+let selCat=-1, selLen=20, pool=[], idx=0, score=0, streak=0, answered=false, results=[], missed=[];
+$('#catSel').onchange=e=>selCat=+e.target.value;
+$('#lenSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  $$('#lenSeg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');selLen=+b.dataset.len;});
+
+function showSub(id){['tStart','tQuiz','tEnd'].forEach(s=>$('#'+s).classList.toggle('on',s===id));}
+function poolFor(){return selCat<0?PROMPTS.slice():PROMPTS.filter(p=>p.c===selCat);}
+function startQuiz(custom){
+  let src=custom?custom.slice():poolFor(); shuffle(src);
+  if(!custom&&selLen>0)src=src.slice(0,Math.min(selLen,src.length));
+  pool=src;idx=0;score=0;streak=0;results=[];missed=[];updateHud();showSub('tQuiz');render();
+}
+function render(){
+  answered=false;const w=pool[idx];const c=$('#qcard');c.classList.remove('ok','no','shake');
+  $('#qeye').textContent=DATA.cats[w.c].ru;
+  $('#qword').innerHTML=withHint(w.r);
+  const a=$('#ans');a.value='';a.disabled=false;
+  $('#fb').innerHTML='';$('#checkBtn').textContent='Проверить';$('#skipBtn').hidden=false;
+  $('#bar').style.width=(idx/pool.length*100)+'%';
+  setTimeout(()=>a.focus(),40);
+}
+function updateHud(){$('#scoreVal').textContent=score;$('#streakVal').textContent=streak;$('#streakPill').classList.toggle('hot',streak>=3);}
+const ansTxt=w=>w.a.map(x=>'<b>'+esc(x)+'</b>').join(' / ');
+function grade(){
+  const a=$('#ans');if(answered){next();return;}
+  const w=pool[idx],ue=normE(a.value),ul=normL(a.value);
+  if(!ul){const c=$('#qcard');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');a.focus();return;}
+  let ok=false,near=false;
+  for(const en of w.a){if(normE(en)===ue||normL(en)===ul){ok=true;break;}}
+  if(!ok)for(const en of w.a){const t=normL(en);if(t.length>=4&&lev(ul,t)<=1){near=true;break;}}
+  answered=true;a.disabled=true;const c=$('#qcard'),fb=$('#fb');
+  if(ok||near){
+    score++;streak++;c.classList.add('ok');results.push({r:w.r,a:w.a,c:w.c,ok:1});haptic('success');
+    if(near){fb.innerHTML='<span class="m">Почти! Правильно так:</span> '+ansTxt(w);$('#checkBtn').textContent='Дальше →';$('#skipBtn').hidden=true;}
+    else{fb.innerHTML='<span class="g">Верно!</span> '+ansTxt(w);$('#skipBtn').hidden=true;$('#checkBtn').textContent='Дальше →';setTimeout(()=>{if(answered)next();},820);}
+  }else{
+    streak=0;c.classList.add('no');results.push({r:w.r,a:w.a,c:w.c,ok:0});missed.push(w);haptic('error');
+    fb.innerHTML='<span class="b">Не совсем.</span> Ответ: '+ansTxt(w);$('#checkBtn').textContent='Дальше →';$('#skipBtn').hidden=true;
+  }
+  updateHud();
+}
+function skip(){if(answered){next();return;}const w=pool[idx];answered=true;streak=0;$('#ans').disabled=true;
+  $('#qcard').classList.add('no');results.push({r:w.r,a:w.a,c:w.c,ok:0});missed.push(w);
+  $('#fb').innerHTML='Ответ: '+ansTxt(w);$('#checkBtn').textContent='Дальше →';$('#skipBtn').hidden=true;updateHud();}
+function next(){if(idx>=pool.length-1){finish();return;}idx++;render();}
+function finish(){
+  const tot=results.length,cor=results.filter(r=>r.ok).length,pct=tot?Math.round(cor/tot*100):0;
+  $('#bar').style.width='100%';$('#endScore').innerHTML=cor+' <span>из '+tot+'</span>';
+  let v; if(pct===100)v='Идеально! Все слова верны 🎉';else if(pct>=80)v='Отличный результат.';
+  else if(pct>=60)v='Хорошо! Пара тем ещё требует повторения.';else if(pct>=40)v='Неплохое начало — повтори ошибки.';
+  else v='Начало положено. Пройди сложные слова ещё раз.';
+  $('#verdict').textContent=v;
+  if(missed.length){$('#revWrap').style.display='';$('#repeatBtn').style.display='';
+    $('#revList').innerHTML=missed.map(w=>'<div class="rr"><span class="ru">'+esc(w.r)+'</span><span class="en">'+esc(w.a.join(', '))+'</span></div>').join('');}
+  else{$('#revWrap').style.display='none';$('#repeatBtn').style.display='none';}
+  showSub('tEnd');
+}
+$('#startBtn').onclick=()=>startQuiz();
+$('#checkBtn').onclick=grade;$('#skipBtn').onclick=skip;
+$('#quitBtn').onclick=()=>showSub('tStart');
+$('#againBtn').onclick=()=>showSub('tStart');
+$('#repeatBtn').onclick=()=>{if(missed.length)startQuiz(missed);};
+$('#ans').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();grade();}});
+</script>
+</body>
+</html>
