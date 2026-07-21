@@ -480,7 +480,12 @@ $('#checkBtn').onclick=grade;$('#skipBtn').onclick=skip;
 $('#quitBtn').onclick=()=>showSub('tStart');
 $('#againBtn').onclick=()=>showSub('tStart');
 $('#repeatBtn').onclick=()=>{if(missed.length)startQuiz(missed);};
-$('#ans').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();grade();}});
+$('#ans').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();grade();}});
+// After any answer (wrong / near / correct / skip) the input is disabled, so Enter no longer
+// reaches it — let Enter act as "Дальше" while a question is answered and the quiz is open.
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter' && answered && $('#tQuiz').classList.contains('on')){ e.preventDefault(); next(); }
+});
 </script>
 </body>
 </html>
