@@ -443,7 +443,7 @@ function toggleFav(row){
   const e=row.dataset.e, on=!favSet.has(e);
   on?favSet.add(e):favSet.delete(e);
   const s=row.querySelector('.star'); if(s) s.classList.toggle('on',on);
-  saveFav(); updateFavCount(); tap();
+  saveFav(); updateFavCount(); refreshTrainerFav(); tap();
   if(activeCat===-2) applyFilter();
 }
 function saveFav(){
@@ -458,7 +458,6 @@ function loadFav(done){
   try{ const v=localStorage.getItem(FAV_KEY); if(v) favSet=new Set(JSON.parse(v)||[]); }catch(e){}
   done();
 }
-loadFav(()=>{ applyFavToStars(); updateFavCount(); });
 function applyEye(){
   const list=$('#list'),eye=$('#eye');
   list.classList.toggle('hide-ru',eyeState===1);
@@ -473,7 +472,7 @@ $('#eye').addEventListener('click',()=>{eyeState=(eyeState+1)%3;applyEye();tap()
 /* =================== TABS =================== */
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   $$('#tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
-  const t=b.dataset.tab;['browse','train','verbs'].forEach(v=>$('#'+v).classList.toggle('on',t===v));tap();});
+  const t=b.dataset.tab;['browse','train','verbs'].forEach(v=>$('#'+v).classList.toggle('on',t===v));if(t==='train')refreshTrainerFav();tap();});
 
 /* ---- irregular verbs ---- */
 (function buildVerbs(){
@@ -495,6 +494,20 @@ $('#vclear').addEventListener('click',()=>{$('#vq').value='';$('#vclear').classL
 const PMAP=new Map();
 DATA.words.forEach(w=>{if(!PMAP.has(w.r))PMAP.set(w.r,{r:w.r,a:[],c:w.c});const o=PMAP.get(w.r);if(!o.a.includes(w.e))o.a.push(w.e);});
 const PROMPTS=[...PMAP.values()];
+function favPrompts(){ return PROMPTS.filter(pr=>pr.a.some(en=>favSet.has(en))); }
+function refreshTrainerFav(){
+  const sel=$('#catSel'); if(!sel) return;
+  const n=favPrompts().length;
+  let opt=sel.querySelector("option[value='-2']");
+  if(n>0){
+    if(!opt){ opt=document.createElement('option'); opt.value='-2'; sel.insertBefore(opt, sel.children[1]||null); }
+    opt.textContent='★ Избранное · '+n;
+  } else if(opt){
+    const wasSel=(sel.value==='-2'); opt.remove();
+    if(wasSel){ sel.value='-1'; selCat=-1; }
+  }
+  if(selCat===-2) updateLenOptions();
+}
 
 (function buildCatSel(){
   const cc={}; PROMPTS.forEach(p=>cc[p.c]=(cc[p.c]||0)+1);
@@ -505,7 +518,7 @@ const PROMPTS=[...PMAP.values()];
 
 let selCat=-1, selLen=20, pool=[], idx=0, score=0, streak=0, answered=false, results=[], missed=[], advTimer=null;
 function updateLenOptions(){
-  const count = selCat<0 ? PROMPTS.length : PROMPTS.filter(p=>p.c===selCat).length;
+  const count = selCat===-2 ? favPrompts().length : (selCat<0 ? PROMPTS.length : PROMPTS.filter(p=>p.c===selCat).length);
   $$('#lenSeg button').forEach(b=>{
     const L=+b.dataset.len, dis = L>0 && count<L;
     b.disabled=dis;
@@ -519,9 +532,9 @@ $('#lenSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(
 updateLenOptions();
 
 function showSub(id){['tStart','tQuiz','tEnd'].forEach(s=>$('#'+s).classList.toggle('on',s===id));}
-function poolFor(){return selCat<0?PROMPTS.slice():PROMPTS.filter(p=>p.c===selCat);}
+function poolFor(){ if(selCat===-2) return favPrompts(); return selCat<0?PROMPTS.slice():PROMPTS.filter(p=>p.c===selCat); }
 function startQuiz(custom){
-  let src=custom?custom.slice():poolFor(); shuffle(src);
+  let src=custom?custom.slice():poolFor(); if(!src.length) return; shuffle(src);
   if(!custom&&selLen>0)src=src.slice(0,Math.min(selLen,src.length));
   pool=src;idx=0;score=0;streak=0;results=[];missed=[];updateHud();showSub('tQuiz');render();
 }
@@ -584,6 +597,9 @@ $('#ans').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();
 document.addEventListener('keydown',e=>{
   if(e.key==='Enter' && answered && $('#train').classList.contains('on') && $('#tQuiz').classList.contains('on')){ e.preventDefault(); next(); }
 });
+
+/* load favorites last, when both browse rows and trainer select exist */
+loadFav(()=>{ applyFavToStars(); updateFavCount(); refreshTrainerFav(); });
 </script>
 </body>
 </html>
