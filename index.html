@@ -59,15 +59,36 @@ body{
 .clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:none;
   color:var(--hint);font-size:20px;cursor:pointer;padding:4px 8px;display:none}
 .clear.on{display:block}
-.toolRow{display:flex;gap:8px;align-items:center;margin-top:9px}
-.chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;flex:1;padding-bottom:2px}
-.chips::-webkit-scrollbar{display:none}
+.toolRow{display:flex;gap:8px;align-items:flex-start;margin-top:9px}
+.chips{display:none}
+.catDrop{display:block;position:relative;flex:1 1 auto;min-width:0}
+.catBtn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;font-family:inherit;font-size:14px;font-weight:600;color:var(--text);cursor:pointer;background:var(--el);border:1px solid var(--line);border-radius:12px;padding:0 14px;height:44px;transition:.15s}
+.catBtn:hover{border-color:var(--accent)}
+.catBtn svg{width:16px;height:16px;color:var(--hint);transition:transform .2s;flex:0 0 auto}
+.catBtnLbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.catDrop.open .catBtn{border-color:var(--accent);background:var(--el2)}
+.catDrop.open .catBtn svg{transform:rotate(180deg);color:var(--accent)}
+.catMenu{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:30;background:var(--el2);border:1px solid var(--line);border-radius:14px;box-shadow:0 22px 54px -14px rgba(0,0,0,.65);max-height:min(340px,54vh);overflow-y:auto;padding:6px;opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .16s,transform .16s,visibility .16s}
+.catDrop.open .catMenu{opacity:1;visibility:visible;transform:none}
+.catMenu::-webkit-scrollbar{width:8px}
+.catMenu::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+.catOpt{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;color:var(--text);cursor:pointer;border-radius:9px;padding:9px 11px}
+.catOpt:hover{background:var(--el)}
+.catOpt.sel{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.catOpt .cnt{font-size:12px;color:var(--hint);flex:0 0 auto}
+.catOpt.sel .cnt{color:var(--accent)}
+@media (hover:hover) and (pointer:fine){
+  .catDrop{flex:0 0 auto;width:min(360px,100%);margin-right:auto}
+}
 .chip{flex:0 0 auto;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;
   color:var(--hint);background:var(--el);border:1px solid var(--line);border-radius:999px;padding:7px 13px}
 .chip.on{color:var(--accent);background:var(--accent-soft);border-color:transparent}
-.eye{flex:0 0 auto;display:grid;place-items:center;width:38px;height:36px;border-radius:11px;
-  background:var(--el);border:1px solid var(--line);color:var(--hint);cursor:pointer}
-.eye.on{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+.eye{flex:0 0 auto;display:flex;align-items:center;gap:6px;height:44px;padding:0 12px;border-radius:12px;
+  background:var(--accent-soft);border:1.5px solid var(--accent);color:var(--accent);cursor:pointer;transition:.15s;
+  box-shadow:0 4px 14px -6px var(--accent);font-size:13px;font-weight:700;white-space:nowrap}
+.eye svg{width:20px;height:20px}
+.eye:active{transform:scale(.94)}
+.eye.on{color:var(--accent-ink);background:linear-gradient(150deg,var(--accent2),var(--accent));border-color:transparent}
 
 /* list */
 .list{padding:2px 16px calc(env(safe-area-inset-bottom) + 28px)}
@@ -79,9 +100,11 @@ body{
   padding:11px 2px;border-bottom:1px solid var(--line)}
 .row .en{font-size:16.5px;font-weight:600;letter-spacing:-.005em}
 .row .ru{font-size:15px;color:var(--hint);text-align:right;transition:filter .12s}
-.list.hide .row{cursor:pointer}
-.list.hide .row .ru{filter:blur(6px)}
-.list.hide .row.rev .ru{filter:none}
+.list.hide-ru .row,.list.hide-en .row{cursor:pointer}
+.list.hide-ru .row .ru{filter:blur(6px)}
+.list.hide-ru .row.rev .ru{filter:none}
+.list.hide-en .row .en{filter:blur(6px)}
+.list.hide-en .row.rev .en{filter:none}
 .empty{text-align:center;color:var(--hint2);font-size:14px;padding:50px 20px}
 
 /* ===== TRAINER ===== */
@@ -102,6 +125,7 @@ select:focus{outline:none;border-color:var(--accent)}
 .lenSeg button{flex:1;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;color:var(--hint);
   background:var(--el2);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px 4px}
 .lenSeg button.on{color:var(--accent-ink);background:linear-gradient(150deg,var(--accent2),var(--accent));border-color:transparent}
+.lenSeg button:disabled{opacity:.3;cursor:not-allowed;color:var(--hint2);background:var(--el2);border-color:var(--line)}
 .big{width:100%;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;color:var(--accent-ink);
   border:none;border-radius:var(--r-sm);padding:16px;margin-top:20px;
   background:linear-gradient(150deg,var(--accent2),var(--accent));box-shadow:0 12px 26px -12px var(--accent)}
@@ -173,8 +197,16 @@ select:focus{outline:none;border-color:var(--accent)}
         </div>
         <div class="toolRow">
           <div class="chips" id="chips"></div>
-          <div class="eye" id="eye" title="Скрыть перевод">
+          <div class="catDrop" id="catDrop">
+            <button class="catBtn" id="catBtn" aria-haspopup="listbox" aria-expanded="false">
+              <span class="catBtnLbl" id="catBtnLbl">Все темы</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="catMenu" id="catMenu" role="listbox"></div>
+          </div>
+          <div class="eye" id="eye" title="Показать всё">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span id="eyeLbl">Всё</span>
           </div>
         </div>
       </div>
@@ -269,17 +301,13 @@ const esc=s=>s.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
 function withHint(ru){return esc(ru).replace(/\s*\(([^)]+)\)/,' <small>$1</small>');}
 
 /* =================== BROWSE =================== */
-let activeCat=-1, hideT=false;
+let activeCat=-1, eyeState=0;  // 0 = всё видно, 1 = скрыт перевод, 2 = скрыт английский
 (function buildBrowse(){
   const chips=$('#chips');
   let ch=`<button class="chip on" data-c="-1">Все</button>`;
   DATA.cats.forEach((c,i)=>{ ch+=`<button class="chip" data-c="${i}">${esc(c.ru)}</button>`; });
   chips.innerHTML=ch;
-  chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
-    $$('.chip').forEach(x=>x.classList.remove('on'));b.classList.add('on');
-    activeCat=+b.dataset.c;tap();applyFilter();
-    const v=$('#browse');v.scrollTo({top:0,behavior:'smooth'});
-  });
+  chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;setCat(+b.dataset.c);tap();});
 
   const list=$('#list');
   let html='';
@@ -295,7 +323,7 @@ let activeCat=-1, hideT=false;
   html+=`<div class="empty" id="empty" style="display:none">Ничего не найдено</div>`;
   list.innerHTML=html;
 
-  list.addEventListener('click',e=>{const r=e.target.closest('.row');if(r && hideT)r.classList.toggle('rev');});
+  list.addEventListener('click',e=>{const r=e.target.closest('.row');if(r && eyeState!==0)r.classList.toggle('rev');});
 })();
 
 const rows=$$('#list .row'), heads=$$('#list .gh');
@@ -313,8 +341,34 @@ function applyFilter(){
 }
 $('#q').addEventListener('input',()=>{$('#clear').classList.toggle('on',!!$('#q').value);applyFilter();});
 $('#clear').addEventListener('click',()=>{$('#q').value='';$('#clear').classList.remove('on');applyFilter();$('#q').focus();});
-$('#eye').addEventListener('click',()=>{hideT=!hideT;$('#eye').classList.toggle('on',hideT);
-  $('#list').classList.toggle('hide',hideT);if(!hideT)$$('#list .row.rev').forEach(r=>r.classList.remove('rev'));tap();});
+function setCat(c){
+  activeCat=c;
+  $$('.chip').forEach(x=>x.classList.toggle('on',+x.dataset.c===c));
+  $$('.catOpt').forEach(x=>x.classList.toggle('sel',+x.dataset.c===c));
+  $('#catBtnLbl').textContent = c<0?'Все темы':DATA.cats[c].ru;
+  applyFilter();
+  const v=$('#browse'); if(v) v.scrollTo({top:0,behavior:'smooth'});
+}
+(function buildCatDrop(){
+  const menu=$('#catMenu'), drop=$('#catDrop'), btn=$('#catBtn');
+  let o=`<div class="catOpt sel" data-c="-1" role="option">Все темы <span class="cnt">${DATA.words.length}</span></div>`;
+  DATA.cats.forEach((c,i)=>{ o+=`<div class="catOpt" data-c="${i}" role="option">${esc(c.ru)} <span class="cnt">${c.n}</span></div>`; });
+  menu.innerHTML=o;
+  btn.addEventListener('click',e=>{e.stopPropagation();const open=drop.classList.toggle('open');btn.setAttribute('aria-expanded',open);
+    if(open){const s=menu.querySelector('.catOpt.sel');if(s)s.scrollIntoView({block:'nearest'});}});
+  menu.addEventListener('click',e=>{const it=e.target.closest('.catOpt');if(!it)return;setCat(+it.dataset.c);drop.classList.remove('open');btn.setAttribute('aria-expanded','false');tap();});
+  document.addEventListener('click',e=>{if(!drop.contains(e.target)){drop.classList.remove('open');btn.setAttribute('aria-expanded','false');}});
+})();
+function applyEye(){
+  const list=$('#list'),eye=$('#eye');
+  list.classList.toggle('hide-ru',eyeState===1);
+  list.classList.toggle('hide-en',eyeState===2);
+  $$('#list .row.rev').forEach(r=>r.classList.remove('rev'));
+  eye.classList.toggle('on',eyeState!==0);
+  $('#eyeLbl').textContent = eyeState===0?'Всё':(eyeState===1?'EN':'RU');
+  eye.title = eyeState===0?'Показать всё':(eyeState===1?'Виден только английский — тапни строку, чтобы увидеть перевод':'Виден только перевод — тапни строку, чтобы увидеть слово');
+}
+$('#eye').addEventListener('click',()=>{eyeState=(eyeState+1)%3;applyEye();tap();});
 
 /* =================== TABS =================== */
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -333,10 +387,20 @@ const PROMPTS=[...PMAP.values()];
   $('#catSel').innerHTML=h;
 })();
 
-let selCat=-1, selLen=20, pool=[], idx=0, score=0, streak=0, answered=false, results=[], missed=[];
-$('#catSel').onchange=e=>selCat=+e.target.value;
-$('#lenSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+let selCat=-1, selLen=20, pool=[], idx=0, score=0, streak=0, answered=false, results=[], missed=[], advTimer=null;
+function updateLenOptions(){
+  const count = selCat<0 ? PROMPTS.length : PROMPTS.filter(p=>p.c===selCat).length;
+  $$('#lenSeg button').forEach(b=>{
+    const L=+b.dataset.len, dis = L>0 && count<L;
+    b.disabled=dis;
+    if(dis && b.classList.contains('on')){ b.classList.remove('on'); }
+  });
+  if(!$('#lenSeg button.on')){ $("#lenSeg button[data-len='0']").classList.add('on'); selLen=0; }
+}
+$('#catSel').onchange=e=>{selCat=+e.target.value;updateLenOptions();};
+$('#lenSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
   $$('#lenSeg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');selLen=+b.dataset.len;});
+updateLenOptions();
 
 function showSub(id){['tStart','tQuiz','tEnd'].forEach(s=>$('#'+s).classList.toggle('on',s===id));}
 function poolFor(){return selCat<0?PROMPTS.slice():PROMPTS.filter(p=>p.c===selCat);}
@@ -346,7 +410,7 @@ function startQuiz(custom){
   pool=src;idx=0;score=0;streak=0;results=[];missed=[];updateHud();showSub('tQuiz');render();
 }
 function render(){
-  answered=false;const w=pool[idx];const c=$('#qcard');c.classList.remove('ok','no','shake');
+  answered=false;if(advTimer){clearTimeout(advTimer);advTimer=null;}const w=pool[idx];const c=$('#qcard');c.classList.remove('ok','no','shake');
   $('#qeye').textContent=DATA.cats[w.c].ru;
   $('#qword').innerHTML=withHint(w.r);
   const a=$('#ans');a.value='';a.disabled=false;
@@ -367,7 +431,7 @@ function grade(){
   if(ok||near){
     score++;streak++;c.classList.add('ok');results.push({r:w.r,a:w.a,c:w.c,ok:1});haptic('success');
     if(near){fb.innerHTML='<span class="m">Почти! Правильно так:</span> '+ansTxt(w);$('#checkBtn').textContent='Дальше →';$('#skipBtn').hidden=true;}
-    else{fb.innerHTML='<span class="g">Верно!</span> '+ansTxt(w);$('#skipBtn').hidden=true;$('#checkBtn').textContent='Дальше →';setTimeout(()=>{if(answered)next();},820);}
+    else{fb.innerHTML='<span class="g">Верно!</span> '+ansTxt(w);$('#skipBtn').hidden=true;$('#checkBtn').textContent='Дальше →';advTimer=setTimeout(()=>{if(answered)next();},820);}
   }else{
     streak=0;c.classList.add('no');results.push({r:w.r,a:w.a,c:w.c,ok:0});missed.push(w);haptic('error');
     fb.innerHTML='<span class="b">Не совсем.</span> Ответ: '+ansTxt(w);$('#checkBtn').textContent='Дальше →';$('#skipBtn').hidden=true;
