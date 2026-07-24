@@ -200,10 +200,13 @@ select:focus{outline:none;border-color:var(--accent)}
 .scoreBig{font-size:38px;font-weight:800;letter-spacing:-.02em;margin:2px 0 4px}
 .scoreBig span{color:var(--hint)}
 .verdict{font-size:15px;color:var(--hint);margin:0 0 16px}
-.rev h3{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--hint);margin:2px 0 9px}
+.rev h3{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--hint);margin:2px 0 3px}
+.revHint{font-size:12.5px;color:var(--hint2);margin:0 0 9px}
 .revList{max-height:44vh;overflow-y:auto;border:1px solid var(--line);border-radius:13px;background:var(--el2)}
-.rr{display:flex;justify-content:space-between;gap:12px;padding:11px 13px;border-bottom:1px solid var(--line);font-size:14px}
-.rr:last-child{border:none}.rr .ru{color:var(--hint)}.rr .en{font-weight:600;text-align:right}
+.rr{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px}
+.rr:last-child{border:none}.rr .ru{color:var(--hint)}.rr .en{font-weight:600;text-align:right;margin-left:auto}
+.rr .star{width:26px;height:26px;border-radius:7px}
+.rr .star::before{width:16px;height:16px}
 .endBtns{display:flex;gap:9px;margin-top:18px}
 .endBtns .big,.endBtns .gbtn{flex:1;margin-top:0}
 
@@ -298,6 +301,7 @@ select:focus{outline:none;border-color:var(--accent)}
             <p class="verdict" id="verdict"></p>
             <div class="rev" id="revWrap">
               <h3>Повторить эти слова</h3>
+              <p class="revHint">Нажми ★, чтобы добавить слово в избранное</p>
               <div class="revList" id="revList"></div>
             </div>
             <div class="endBtns">
@@ -439,12 +443,20 @@ function setCat(c){
 /* ---- favorites (избранное) ---- */
 function updateFavCount(){ const el=$('#favCnt'); if(el) el.textContent=favSet.size; }
 function applyFavToStars(){ rows.forEach(r=>{const s=r.querySelector('.star'); if(s) s.classList.toggle('on',favSet.has(r.dataset.e));}); }
-function toggleFav(row){
-  const e=row.dataset.e, on=!favSet.has(e);
-  on?favSet.add(e):favSet.delete(e);
-  const s=row.querySelector('.star'); if(s) s.classList.toggle('on',on);
-  saveFav(); updateFavCount(); refreshTrainerFav(); tap();
+function syncFavUI(){
+  applyFavToStars(); updateFavCount(); refreshTrainerFav(); refreshReviewStars();
   if(activeCat===-2) applyFilter();
+}
+function setFavWords(list,on){
+  list.forEach(en=> on?favSet.add(en):favSet.delete(en));
+  saveFav(); syncFavUI();
+}
+function toggleFav(row){ const e=row.dataset.e; setFavWords([e], !favSet.has(e)); tap(); }
+function refreshReviewStars(){
+  $$('#revList .rr').forEach(r=>{
+    const w=missed[+r.dataset.i]; if(!w) return;
+    const s=r.querySelector('.star'); if(s) s.classList.toggle('on', w.a.every(en=>favSet.has(en)));
+  });
 }
 function saveFav(){
   const str=JSON.stringify([...favSet]);
@@ -531,7 +543,10 @@ $('#lenSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(
   $$('#lenSeg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');selLen=+b.dataset.len;});
 updateLenOptions();
 
-function showSub(id){['tStart','tQuiz','tEnd'].forEach(s=>$('#'+s).classList.toggle('on',s===id));}
+function showSub(id){
+  if(id!=='tQuiz' && advTimer){ clearTimeout(advTimer); advTimer=null; }
+  ['tStart','tQuiz','tEnd'].forEach(s=>$('#'+s).classList.toggle('on',s===id));
+}
 function poolFor(){ if(selCat===-2) return favPrompts(); return selCat<0?PROMPTS.slice():PROMPTS.filter(p=>p.c===selCat); }
 function startQuiz(custom){
   let src=custom?custom.slice():poolFor(); if(!src.length) return; shuffle(src);
@@ -575,6 +590,8 @@ function skip(){if(answered){next();return;}const w=pool[idx];answered=true;stre
   $('#fb').innerHTML='Ответ: '+ansTxt(w);$('#checkBtn').textContent='Дальше →';$('#skipBtn').hidden=true;updateHud();}
 function next(){if(idx>=pool.length-1){finish();return;}idx++;render();}
 function finish(){
+  if(advTimer){ clearTimeout(advTimer); advTimer=null; }
+  answered=false;
   const tot=results.length,cor=results.filter(r=>r.ok).length,pct=tot?Math.round(cor/tot*100):0;
   $('#bar').style.width='100%';$('#endScore').innerHTML=cor+' <span>из '+tot+'</span>';
   let v; if(pct===100)v='Идеально! Все слова верны 🎉';else if(pct>=80)v='Отличный результат.';
@@ -582,7 +599,7 @@ function finish(){
   else v='Начало положено. Пройди сложные слова ещё раз.';
   $('#verdict').textContent=v;
   if(missed.length){$('#revWrap').style.display='';$('#repeatBtn').style.display='';
-    $('#revList').innerHTML=missed.map(w=>'<div class="rr"><span class="ru">'+esc(w.r)+'</span><span class="en">'+esc(w.a.join(', '))+'</span></div>').join('');}
+    $('#revList').innerHTML=missed.map((w,i)=>'<div class="rr" data-i="'+i+'"><button class="star'+(w.a.every(en=>favSet.has(en))?' on':'')+'" aria-label="В избранное"></button><span class="ru">'+esc(w.r)+'</span><span class="en">'+esc(w.a.join(', '))+'</span></div>').join('');}
   else{$('#revWrap').style.display='none';$('#repeatBtn').style.display='none';}
   showSub('tEnd');
 }
@@ -591,6 +608,11 @@ $('#checkBtn').onclick=grade;$('#skipBtn').onclick=skip;
 $('#quitBtn').onclick=()=>showSub('tStart');
 $('#againBtn').onclick=()=>showSub('tStart');
 $('#repeatBtn').onclick=()=>{if(missed.length)startQuiz(missed);};
+$('#revList').addEventListener('click',e=>{
+  const s=e.target.closest('.star'); if(!s) return;
+  const row=s.closest('.rr'); const w=missed[+row.dataset.i]; if(!w) return;
+  setFavWords(w.a, !w.a.every(en=>favSet.has(en))); tap();
+});
 $('#ans').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();grade();}});
 // After any answer (wrong / near / correct / skip) the input is disabled, so Enter no longer
 // reaches it — let Enter act as "Дальше" while a question is answered and the quiz is open.
